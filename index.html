@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tripper Spiral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ PHASE 1: UPLOAD ═══════════════════════════════ -->
+  <div id="phase-upload" class="phase">
+
+    <header class="site-header">
+      <h1 class="wordmark">Tripper <span class="spiral-word">Spiral</span></h1>
+      <p class="tagline">Upload an image. Watch reality drift.</p>
+      <button id="change-key-btn" class="change-key-btn" title="Change your Gemini API key">API key ✎</button>
+    </header>
+
+    <main class="upload-main">
+
+      <div id="drop-zone" class="drop-zone">
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.webp" hidden>
+
+        <div id="upload-prompt" class="upload-prompt">
+          <svg class="upload-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="30" width="40" height="14" rx="3"/>
+            <path d="M24 4v20M14 14l10-10 10 10"/>
+            <circle cx="38" cy="37" r="2" fill="currentColor" stroke="none"/>
+          </svg>
+          <p class="drop-headline">Drop an image here</p>
+          <p class="drop-sub">or <button class="browse-btn" id="browse-btn">browse files</button></p>
+          <p class="drop-formats">JPG &middot; PNG &middot; WebP</p>
+        </div>
+
+        <div id="preview-container" class="preview-container" hidden>
+          <img id="preview-img" class="preview-img" alt="Preview">
+          <button class="change-btn" id="change-btn">Change image</button>
+        </div>
+      </div>
+
+      <div id="upload-error" class="upload-error" hidden></div>
+
+      <div id="settings-panel" class="settings-panel" hidden>
+        <div class="slider-row">
+          <label for="steps-slider" class="slider-label">How many rotations?</label>
+          <div class="slider-track-wrap">
+            <span class="slider-bound">4</span>
+            <input type="range" id="steps-slider" min="4" max="16" step="4" value="4">
+            <span class="slider-bound">16</span>
+          </div>
+          <p id="steps-help" class="steps-help">4 steps = one full revolution (360°)</p>
+        </div>
+
+        <button id="start-btn" class="start-btn">
+          <span class="btn-text">Start the spiral</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════ PHASE 2: PROCESSING ════════════════════════════ -->
+  <div id="phase-processing" class="phase" hidden>
+
+    <div class="processing-top">
+      <div class="spiral-loader" aria-label="Loading">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle class="ring ring-outer" cx="50" cy="50" r="44" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+          <circle class="ring ring-mid"   cx="50" cy="50" r="30" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+          <circle class="ring ring-inner" cx="50" cy="50" r="16" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p id="progress-text" class="progress-text">Preparing spiral&hellip;</p>
+    </div>
+
+    <div id="filmstrip-processing" class="filmstrip"></div>
+
+  </div>
+
+  <!-- ════════════════════════════════ PHASE 3: REVEAL ══════════════════════════════ -->
+  <div id="phase-reveal" class="phase" hidden>
+
+    <div class="reveal-top">
+      <div class="flipbook-wrap">
+        <div class="flipbook-display">
+          <img id="flipbook-img-a" class="flipbook-img" alt="Current frame">
+          <img id="flipbook-img-b" class="flipbook-img" alt="Current frame">
+          <div class="flipbook-badge" id="flipbook-badge">Original</div>
+        </div>
+
+        <div class="flipbook-controls">
+          <button id="step-back-btn" class="ctrl-btn" title="Previous frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+
+          <button id="play-pause-btn" class="ctrl-btn ctrl-play" title="Play / Pause">
+            <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5,3 19,12 5,21"/>
+            </svg>
+            <svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
+
+          <button id="step-forward-btn" class="ctrl-btn" title="Next frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+
+          <div class="speed-wrap">
+            <span class="speed-label">Speed</span>
+            <select id="speed-select" class="speed-select">
+              <option value="1200">Slow</option>
+              <option value="600" selected>Medium</option>
+              <option value="240">Fast</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="filmstrip-reveal" class="filmstrip filmstrip-reveal"></div>
+
+    <div class="reveal-actions">
+      <div class="share-wrap">
+        <button id="share-btn" class="action-btn share-btn">Share the spiral</button>
+        <div id="share-options" class="share-options" hidden>
+          <button id="share-contact-btn" class="action-btn share-option-btn">Contact Sheet</button>
+          <button id="share-gif-btn" class="action-btn share-option-btn">GIF Animation</button>
+        </div>
+      </div>
+      <button id="restart-btn" class="action-btn restart-btn">Start over</button>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════ API KEY MODAL ══════════════════════════════ -->
+  <div id="apikey-overlay" class="apikey-overlay" hidden>
+    <div class="apikey-box">
+      <h2 class="apikey-title">Enter your Gemini API key</h2>
+      <p class="apikey-desc">
+        Tripper Spiral calls Google's Gemini image model directly from your browser.
+        You'll need your own API key — get one free at
+        <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.
+        Image generation requires billing to be enabled on your Google account.
+      </p>
+      <p class="apikey-privacy">
+        Your key is saved only in this browser (localStorage) and sent nowhere except Google's API.
+      </p>
+      <div class="apikey-input-row">
+        <input type="password" id="apikey-input" class="apikey-input" placeholder="AIza…" autocomplete="off" spellcheck="false">
+        <button id="apikey-toggle" class="apikey-toggle" type="button">Show</button>
+      </div>
+      <p id="apikey-error" class="apikey-error" hidden></p>
+      <button id="apikey-save-btn" class="start-btn apikey-save-btn">
+        <span class="btn-text">Save &amp; Start</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ ERROR OVERLAY ══════════════════════════════ -->
+  <div id="error-overlay" class="error-overlay" hidden>
+    <div class="error-box">
+      <h2 class="error-title">Something went wrong</h2>
+      <p id="error-message" class="error-message"></p>
+      <button id="error-restart-btn" class="action-btn restart-btn">Start over</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

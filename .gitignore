@@ -1,0 +1,5 @@
+# Spec contains hardcoded API key — keep local only
+tripper-spiral-spec.md
+
+# macOS
+.DS_Store
