@@ -535,16 +535,16 @@ function jumpToFrame(index) {
 /* ── Playback ── */
 function startPlayback() {
   isPlaying = true;
-  playIcon.hidden  = true;
-  pauseIcon.hidden = false;
+  playIcon.setAttribute('hidden', '');
+  pauseIcon.removeAttribute('hidden');
   clearInterval(flipbookTimer);
   flipbookTimer = setInterval(nextFrame, parseInt(speedSelect.value, 10));
 }
 
 function pausePlayback() {
   isPlaying = false;
-  playIcon.hidden  = false;
-  pauseIcon.hidden = true;
+  playIcon.removeAttribute('hidden');
+  pauseIcon.setAttribute('hidden', '');
   clearInterval(flipbookTimer);
 }
 
