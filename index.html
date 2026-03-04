@@ -15,7 +15,7 @@
   <div id="phase-upload" class="phase">
 
     <header class="site-header">
-      <h1 class="wordmark">Tripper <span class="spiral-word">Spiral</span></h1>
+      <img id="site-logo" class="site-logo" src="tripper-spiral-logo.svg" alt="Tripper Spiral">
       <p class="tagline">Upload an image. Watch reality drift.</p>
       <button id="change-key-btn" class="change-key-btn" title="Change your Gemini API key">API key ✎</button>
     </header>
@@ -48,11 +48,11 @@
         <div class="slider-row">
           <label for="steps-slider" class="slider-label">How many rotations?</label>
           <div class="slider-track-wrap">
-            <span class="slider-bound">4</span>
-            <input type="range" id="steps-slider" min="4" max="16" step="4" value="4">
-            <span class="slider-bound">16</span>
+            <span class="slider-bound">8</span>
+            <input type="range" id="steps-slider" min="0" max="2" step="1" value="0">
+            <span class="slider-bound">32</span>
           </div>
-          <p id="steps-help" class="steps-help">4 steps = one full revolution (360°)</p>
+          <p id="steps-help" class="steps-help">8 steps — two full revolutions</p>
         </div>
 
         <button id="start-btn" class="start-btn">
@@ -130,15 +130,33 @@
 
     <div id="filmstrip-reveal" class="filmstrip filmstrip-reveal"></div>
 
-    <div class="reveal-actions">
-      <div class="share-wrap">
-        <button id="share-btn" class="action-btn share-btn">Share the spiral</button>
-        <div id="share-options" class="share-options" hidden>
-          <button id="share-contact-btn" class="action-btn share-option-btn">Contact Sheet</button>
-          <button id="share-gif-btn" class="action-btn share-option-btn">GIF Animation</button>
+    <div class="reveal-footer">
+      <button id="keep-trippin-btn" class="action-btn keep-trippin-btn">
+        <span class="btn-text">Keep Trippin'</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <div class="reveal-actions">
+        <div class="share-wrap">
+          <button id="share-btn" class="action-btn share-btn">Share your trip</button>
+          <div id="share-options" class="share-options" hidden>
+            <button id="share-contact-btn" class="action-btn share-option-btn">Contact Sheet</button>
+            <button id="share-gif-btn" class="action-btn share-option-btn">GIF Animation</button>
+          </div>
         </div>
+        <button id="restart-btn" class="action-btn restart-btn">Start over</button>
       </div>
-      <button id="restart-btn" class="action-btn restart-btn">Start over</button>
+
+      <!-- Overlay shown during Keep Trippin' generation -->
+      <div id="continue-overlay" class="continue-overlay" hidden>
+        <div class="spiral-loader" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle class="ring ring-outer" cx="50" cy="50" r="44" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+            <circle class="ring ring-mid"   cx="50" cy="50" r="30" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+            <circle class="ring ring-inner" cx="50" cy="50" r="16" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p id="continue-progress-text" class="continue-progress-text">Generating frame 1…</p>
+      </div>
     </div>
 
   </div>
@@ -148,7 +166,7 @@
     <div class="apikey-box">
       <h2 class="apikey-title">Enter your Gemini API key</h2>
       <p class="apikey-desc">
-        Tripper Spiral calls Google's Gemini image model directly from your browser.
+        <em>Tripper Spiral</em> calls Google's Gemini image model directly from your browser.
         You'll need your own API key — get one free at
         <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.
         Image generation requires billing to be enabled on your Google account.
@@ -165,6 +183,20 @@
         <span class="btn-text">Save &amp; Start</span>
         <span class="btn-arrow">→</span>
       </button>
+
+      <!-- ABOUT SECTION — hidden once API key has been submitted -->
+      <div id="apikey-about" class="apikey-about">
+        <h3 class="apikey-about-title">What is <em>Tripper Spiral</em>?</h3>
+        <p class="apikey-about-text">Every image generation model hallucinates. Usually this is treated as a flaw to suppress. But what if we make it hallucinate on purpose?</p>
+        <p class="apikey-about-text">Upload an image to <em>Tripper Spiral</em> and it will imagine what is just out of frame – panning the camera and generating the result again and again and again. Each invented frame becomes the sole input for the next, with no memory of the original. By the time the camera has completed a full revolution, you're no longer where you started. In the absence of suitable visual input and context, the pattern recognizer does not shut down, it goes on a trip:</p>
+        <div class="about-video-wrap" id="about-video-wrap">
+          <video id="about-video" src="tripper-spiral-example.mp4" preload="metadata" playsinline muted></video>
+          <div class="about-video-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 

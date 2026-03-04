@@ -68,33 +68,27 @@ img { display: block; max-width: 100%; }
    PHASE 1 — UPLOAD
    ═══════════════════════════════════════ */
 
-/* ── Site Header / Wordmark ── */
+/* ── Site Header / Logo ── */
 .site-header {
   text-align: center;
   margin-bottom: 3rem;
 }
 
-.wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 9vw, 5.5rem);
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1;
-  letter-spacing: -0.02em;
+.site-logo {
+  display: block;
+  margin: 0 auto;
+  height: clamp(200px, 36vw, 320px);
+  width: auto;
+  cursor: pointer;
 }
 
-.spiral-word {
-  display: inline-block;
-  color: var(--primary);
-  transform: rotate(-4deg) skewX(-3deg);
-  transform-origin: left 60%;
-  position: relative;
-  top: 3px;
-  transition: transform 0.4s ease;
+.site-logo.spinning {
+  animation: logo-spin 800ms ease-in-out;
 }
 
-.wordmark:hover .spiral-word {
-  transform: rotate(-8deg) skewX(-5deg);
+@keyframes logo-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 .tagline {
@@ -746,13 +740,93 @@ input[type="range"]::-moz-range-thumb {
   margin-top: 0.5rem;
 }
 
+/* ── Reveal Footer ── */
+.reveal-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: fit-content;
+  margin: 1rem auto 0;
+  position: relative;
+}
+
+.keep-trippin-btn {
+  color: var(--text);
+  border: 1.5px solid var(--secondary);
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.35s, transform 0.2s;
+}
+
+.keep-trippin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+}
+
+.keep-trippin-btn:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+
+.keep-trippin-btn:hover:not(:disabled) {
+  color: #000;
+  border-color: var(--primary);
+  box-shadow: 0 0 40px var(--primary-glow), 0 0 80px rgba(255, 78, 26, 0.15);
+  transform: translateY(-1px);
+}
+
+.keep-trippin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Continue Overlay ── */
+.continue-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 13, 13, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 10;
+  border-radius: 3px;
+}
+
+.continue-overlay[hidden] {
+  display: none !important;
+}
+
+.continue-overlay .spiral-loader {
+  width: 60px;
+  height: 60px;
+}
+
+.continue-progress-text {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 0;
+}
+
 /* ── Reveal Actions ── */
 .reveal-actions {
   display: flex;
   gap: 1rem;
-  margin-top: 1rem;
-  padding: 0 1.5rem;
-  flex-wrap: wrap;
   justify-content: center;
 }
 
@@ -781,6 +855,7 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-dim);
   border: 1px solid var(--border-bright);
   background: transparent;
+  flex: 1;
 }
 
 .restart-btn:hover {
@@ -792,8 +867,13 @@ input[type="range"]::-moz-range-thumb {
 .share-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.6rem;
+  flex: 1;
+}
+
+.share-btn {
+  width: 100%;
 }
 
 .share-options {
@@ -858,54 +938,6 @@ input[type="range"]::-moz-range-thumb {
   color: #000;
 }
 
-/* ── Keep Trippin' card ── */
-.keep-trippin-card {
-  background: rgba(255, 78, 26, 0.05);
-  border: 1.5px dashed rgba(255, 78, 26, 0.35) !important;
-  transform: rotate(1deg) !important;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-              background 0.2s, border-color 0.2s, box-shadow 0.2s !important;
-}
-
-.keep-trippin-card:hover {
-  transform: rotate(0deg) translateY(-6px) scale(1.04) !important;
-  background: rgba(255, 78, 26, 0.1) !important;
-  border-color: var(--primary) !important;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 1px var(--primary) !important;
-}
-
-.keep-trippin-inner {
-  height: 130px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  padding: 0.75rem;
-}
-
-.keep-trippin-text {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--primary);
-  text-align: center;
-  line-height: 1.15;
-}
-
-.keep-trippin-arrow {
-  display: inline-block;
-  font-size: 1.6rem;
-  color: var(--text-dim);
-  transform: rotate(-12deg) skewX(-8deg);
-  transform-origin: center;
-  transition: transform 0.2s, color 0.2s;
-}
-
-.keep-trippin-card:hover .keep-trippin-arrow {
-  transform: rotate(-6deg) skewX(-4deg) translateX(4px);
-  color: var(--primary);
-}
 
 /* ═══════════════════════════════════════
    API KEY MODAL
@@ -938,6 +970,8 @@ input[type="range"]::-moz-range-thumb {
   flex-direction: column;
   gap: 1.1rem;
   box-shadow: 0 32px 80px rgba(0,0,0,0.8);
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
 }
 
 .apikey-title {
@@ -1026,6 +1060,67 @@ input[type="range"]::-moz-range-thumb {
   align-self: flex-start;
 }
 
+.apikey-about {
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.apikey-about[hidden] {
+  display: none !important;
+}
+
+.apikey-about-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.apikey-about-text {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.about-video-wrap {
+  position: relative;
+  cursor: pointer;
+  border-radius: calc(var(--radius) - 2px);
+  overflow: hidden;
+  line-height: 0;
+}
+
+#about-video {
+  width: 100%;
+  display: block;
+}
+
+.about-video-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.38);
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.about-video-play svg {
+  width: 52px;
+  height: 52px;
+  color: rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.6));
+}
+
+.about-video-wrap.playing .about-video-play {
+  opacity: 0;
+}
+
 /* ═══════════════════════════════════════
    ERROR OVERLAY
    ═══════════════════════════════════════ */
@@ -1089,10 +1184,6 @@ body::after {
 
 /* ── Responsive ── */
 @media (max-width: 480px) {
-  .wordmark {
-    font-size: 2.5rem;
-  }
-
   .upload-main {
     gap: 1.25rem;
   }
@@ -1109,8 +1200,13 @@ body::after {
     gap: 0.5rem;
   }
 
+  .reveal-footer {
+    width: 100%;
+    padding: 0 1rem;
+    box-sizing: border-box;
+  }
+
   .reveal-actions {
     flex-direction: column;
-    align-items: center;
   }
 }

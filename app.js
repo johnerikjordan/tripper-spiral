@@ -4,19 +4,20 @@
 
 // API key loaded from localStorage — never hardcoded in source
 let apiKey = '';
-const LS_KEY = 'tripper_gemini_key';
+const LS_KEY        = 'tripper_gemini_key';
+const LS_ONBOARDED  = 'tripper_onboarded'; // set after first successful key save
 
 // Model: gemini-2.5-flash-image (spec said "gemini-2.5-flash-image-preview" — corrected to live name)
 // Alt:   gemini-3.1-flash-image-preview (newer, may hallucinate more aggressively)
 // DO NOT ALTER THIS PROMPT — IT IS ARCHITECTURALLY SIGNIFICANT.
 const PROMPT = 'Show what the scene looks like after the camera has panned 90 degrees to the left, revealing what was previously out of frame to the left side.';
 
-const STEPS_LABELS = {
-  4:  '4 steps = one full revolution (360°)',
-  8:  '8 steps = two full revolutions',
-  12: '12 steps = three full revolutions',
-  16: '16 steps = four full revolutions',
-};
+const STEP_VALUES  = [8, 16, 32];
+const STEPS_LABELS = [
+  '8 steps — two full revolutions',
+  '16 steps — four full revolutions',
+  '32 steps — eight full revolutions',
+];
 
 /* ── State ── */
 let frames = [];           // [{ base64, mimeType, failed }]
@@ -64,8 +65,15 @@ const apikeyToggle   = document.getElementById('apikey-toggle');
 const apikeySaveBtn  = document.getElementById('apikey-save-btn');
 const apikeyError    = document.getElementById('apikey-error');
 const changeKeyBtn   = document.getElementById('change-key-btn');
+const apikeyAbout    = document.getElementById('apikey-about');
+const aboutVideoWrap = document.getElementById('about-video-wrap');
+const aboutVideo     = document.getElementById('about-video');
 
-const shareBtn        = document.getElementById('share-btn');
+const siteLogo        = document.getElementById('site-logo');
+const keepTrippinBtn      = document.getElementById('keep-trippin-btn');
+const continueOverlay     = document.getElementById('continue-overlay');
+const continueProgressTxt = document.getElementById('continue-progress-text');
+const shareBtn            = document.getElementById('share-btn');
 const shareOptions    = document.getElementById('share-options');
 const shareContactBtn = document.getElementById('share-contact-btn');
 const shareGifBtn     = document.getElementById('share-gif-btn');
@@ -87,6 +95,7 @@ function initApiKey() {
 function showApiKeyModal(prefill = '') {
   apikeyInput.value = prefill || localStorage.getItem(LS_KEY) || '';
   apikeyError.hidden = true;
+  apikeyAbout.hidden = !!localStorage.getItem(LS_ONBOARDED);
   apikeyOverlay.hidden = false;
   apikeyInput.focus();
 }
@@ -103,6 +112,7 @@ function saveApiKey() {
   }
   apiKey = val;
   localStorage.setItem(LS_KEY, val);
+  localStorage.setItem(LS_ONBOARDED, '1');
   apikeyOverlay.hidden = true;
 }
 
@@ -125,6 +135,31 @@ apikeyInput.addEventListener('keydown', e => {
 });
 
 changeKeyBtn.addEventListener('click', () => showApiKeyModal());
+
+/* ── Logo spin on hover ── */
+siteLogo.addEventListener('mouseenter', () => {
+  if (!siteLogo.classList.contains('spinning')) {
+    siteLogo.classList.add('spinning');
+  }
+});
+siteLogo.addEventListener('animationend', () => {
+  siteLogo.classList.remove('spinning');
+});
+
+/* ── About section video player ── */
+aboutVideoWrap.addEventListener('click', () => {
+  if (aboutVideo.paused) {
+    aboutVideo.play();
+    aboutVideoWrap.classList.add('playing');
+  } else {
+    aboutVideo.pause();
+    aboutVideoWrap.classList.remove('playing');
+  }
+});
+
+aboutVideo.addEventListener('ended', () => {
+  aboutVideoWrap.classList.remove('playing');
+});
 
 // Boot
 initApiKey();
@@ -213,7 +248,7 @@ function clearUploadError() {
 
 /* ── Slider ── */
 stepsSlider.addEventListener('input', () => {
-  stepsHelp.textContent = STEPS_LABELS[stepsSlider.value] ?? `${stepsSlider.value} steps`;
+  stepsHelp.textContent = STEPS_LABELS[stepsSlider.value];
 });
 
 /* ── Utility: file → raw base64 ── */
@@ -340,7 +375,7 @@ startBtn.addEventListener('click', () => {
 });
 
 async function runChain() {
-  const totalSteps = parseInt(stepsSlider.value, 10);
+  const totalSteps = STEP_VALUES[parseInt(stepsSlider.value, 10)];
 
   // Transition to processing
   showPhase('processing');
@@ -458,19 +493,7 @@ function showRevealPhase() {
     addFrameCard(filmstripReveal, frame, i, frame.failed, i === 0, frame.error ?? '', true);
   });
 
-  // "Keep Trippin'" continuation card
-  const keepCard = document.createElement('div');
-  keepCard.className = 'frame-card keep-trippin-card';
-  keepCard.style.animationDelay = `${Math.min(frames.length * 45, 450)}ms`;
-  keepCard.innerHTML = `
-    <div class="keep-trippin-inner">
-      <span class="keep-trippin-text">Keep<br>Trippin'</span>
-      <span class="keep-trippin-arrow">&#x2192;</span>
-    </div>
-    <span class="frame-label">continue</span>
-  `;
-  keepCard.addEventListener('click', keepTrippin);
-  filmstripReveal.appendChild(keepCard);
+  keepTrippinBtn.disabled = false;
 
   // Reset flipbook
   currentFrameIndex = 0;
@@ -788,19 +811,49 @@ function downloadFrame(index) {
    KEEP TRIPPIN' — CONTINUE THE SPIRAL
    ═══════════════════════════════════════ */
 
-function keepTrippin() {
-  // Find the last successfully generated frame
+keepTrippinBtn.addEventListener('click', () => {
+  if (isRunning) return;
+  isRunning = true;
+  keepTrippinBtn.disabled = true;
+  continueChain().finally(() => {
+    isRunning = false;
+    keepTrippinBtn.disabled = false;
+  });
+});
+
+async function continueChain() {
   const lastGood = [...frames].reverse().find(f => !f.failed && f.base64);
   if (!lastGood) return;
 
-  // Convert base64 → Blob → File so existing upload code works unchanged
-  const bytes = Uint8Array.from(atob(lastGood.base64), c => c.charCodeAt(0));
-  const blob  = new Blob([bytes], { type: lastGood.mimeType });
-  const ext   = lastGood.mimeType.split('/')[1] || 'png';
-  const file  = new File([blob], `spiral-continue.${ext}`, { type: lastGood.mimeType });
+  const totalSteps = STEP_VALUES[parseInt(stepsSlider.value, 10)];
+  let curBase64   = lastGood.base64;
+  let curMimeType = lastGood.mimeType;
 
-  doRestart();       // reset UI to upload phase
-  handleFile(file);  // pre-populate preview with last frame
+  continueOverlay.hidden = false;
+
+  try {
+    for (let i = 0; i < totalSteps; i++) {
+      continueProgressTxt.textContent = `Generating frame ${i + 1} of ${totalSteps}\u2026`;
+      const frameNum = frames.length;
+      try {
+        const result = await generateWithRetry(curBase64, curMimeType, frameNum, frames.length + totalSteps - 1);
+        frames.push({ base64: result.base64, mimeType: result.mimeType, failed: false });
+        addFrameCard(filmstripReveal, frames.at(-1), frames.length - 1, false, false, '', true);
+        curBase64   = result.base64;
+        curMimeType = result.mimeType;
+      } catch (err) {
+        if (err instanceof FatalError) {
+          showFatalError(err.message);
+          return;
+        }
+        const errMsg = err.message ?? 'Unknown error';
+        frames.push({ base64: null, mimeType: null, failed: true, error: errMsg });
+        addFrameCard(filmstripReveal, null, frames.length - 1, true, false, errMsg, false);
+      }
+    }
+  } finally {
+    continueOverlay.hidden = true;
+  }
 }
 
 /* ═══════════════════════════════════════
@@ -818,9 +871,10 @@ function doRestart() {
   currentFrameIndex = 0;
   isRunning = false;
 
-  errorOverlay.hidden  = true;
-  shareOptions.hidden  = true;
-  shareBtn.hidden      = false;
+  errorOverlay.hidden    = true;
+  continueOverlay.hidden = true;
+  shareOptions.hidden    = true;
+  shareBtn.hidden        = false;
 
   // Reset upload UI
   previewImg.src = '';
@@ -828,8 +882,8 @@ function doRestart() {
   uploadPrompt.hidden     = false;
   settingsPanel.hidden    = true;
   fileInput.value         = '';
-  stepsSlider.value       = '4';
-  stepsHelp.textContent   = STEPS_LABELS[4];
+  stepsSlider.value       = '0';
+  stepsHelp.textContent   = STEPS_LABELS[0];
   clearUploadError();
 
   // Clear filmstrips
